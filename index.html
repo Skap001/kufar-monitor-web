@@ -103,7 +103,7 @@
     <div id="main-screen" class="screen active">
         <div class="main-content">
             <h1>Новый поиск</h1>
-            <input type="text" id="query" class="search-input" placeholder="🔍 Поиск по названию" oninput="updateMainDisplay()">
+            <input type="text" id="query" class="search-input" placeholder="🔍 Поиск по названию" maxlength="120" oninput="updateMainDisplay()">
             
             <div class="menu-item" onclick="openList('category')">
                 <div class="main-text" id="display-category">📦 Выбрать категорию</div>
@@ -851,12 +851,32 @@
                 kufar_payment: filterState.kufar_payment,
                 kufar_installment: filterState.kufar_installment
             };
-            // Отправляем данные и показываем ошибку, если что-то не так
-            if (window.Telegram && window.Telegram.WebApp) {
-                window.Telegram.WebApp.sendData(JSON.stringify(data));
-                setTimeout(() => window.Telegram.WebApp.close(), 200);
-            } else {
+            // Telegram принимает не больше 4096 байт — проверяем до отправки.
+            const payload = JSON.stringify(data);
+            const payloadBytes = new TextEncoder().encode(payload).length;
+
+            if (!(window.Telegram && window.Telegram.WebApp)) {
                 alert("Ошибка: Это окно открыто не через Telegram!");
+                return;
+            }
+
+            const tg = window.Telegram.WebApp;
+            const notify = (text) => {
+                if (tg && typeof tg.showAlert === "function") tg.showAlert(text);
+                else alert(text);
+            };
+
+            if (payloadBytes > 4096) {
+                notify("Слишком длинное название поиска. Сократи его и попробуй снова.");
+                return;
+            }
+
+            try {
+                tg.sendData(payload);
+                setTimeout(() => tg.close(), 200);
+            } catch (e) {
+                console.error("sendData failed", e, payloadBytes);
+                notify("Не удалось отправить данные. Попробуй ещё раз.");
             }
         }
 
