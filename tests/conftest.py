@@ -11,7 +11,7 @@ import shutil
 import pytest
 
 WEB_DIR = pathlib.Path(__file__).resolve().parents[1]
-BOT_DIR = WEB_DIR.parent / "kufar_bot"
+BOT_DIR = WEB_DIR.parent / "kufar_bot_dev"   # контракт проверяем с рабочей копией
 
 
 @pytest.fixture(scope="session")
@@ -48,7 +48,7 @@ def sent_payload_keys(js):
 def bot_handlers():
     path = BOT_DIR / "handlers.py"
     if not path.exists():
-        pytest.skip("рядом нет kufar_bot — контракт с ботом не проверить")
+        pytest.skip("рядом нет kufar_bot_dev — контракт с ботом не проверить")
     return path.read_text(encoding="utf-8")
 
 
