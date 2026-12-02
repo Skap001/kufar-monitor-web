@@ -150,6 +150,16 @@
                 <button id="scan-btn" class="save-btn" onclick="sendData('scan_query')" disabled>🔍 Анализировать запрос</button>
                 <button id="cat-btn" class="save-btn" onclick="sendData('scan_category')" disabled>📊 Анализировать категорию</button>
             </div>
+            <div id="desc-toggle" class="filter-toggle" onclick="toggleDescriptions()"
+                 style="margin-top:10px; display:none;">
+                <div class="box">✓</div>
+                <div>
+                    <div>📝 Собирать описания</div>
+                    <div style="font-size:12px; color:var(--hint); font-weight:400;">
+                        Спишется вдвое больше объявлений — зато с характеристиками
+                    </div>
+                </div>
+            </div>
             <div style="font-size:12px; color:var(--hint); margin-top:8px; text-align:center;">
                 Анализ считается по объявлениям на вашем балансе
             </div>
@@ -255,6 +265,7 @@
         let filterState = { 
             isFree: false, 
             condition: "", seller: "", sort: "lst.d", search_desc: false,
+            descriptions: false,
             only_photo: false, only_video: false, exchange: false,
             kufar_delivery: false, kufar_payment: false, kufar_installment: false
         };
@@ -329,6 +340,7 @@
                         seller: data.seller || "",
                         sort: data.sort || "lst.d",
                         search_desc: data.search_desc || false,
+                        descriptions: !!data.descriptions,
                         only_photo: data.only_photo || false,
                         only_video: data.only_video || false,
                         exchange: data.exchange || false,
@@ -364,6 +376,7 @@
             const displayCat = document.getElementById('display-category');
             const saveBtn = document.getElementById('save-btn');
             const queryText = document.getElementById('query').value.trim();
+            syncDescriptionsVisibility();
 
             const scanBtn = document.getElementById('scan-btn');
             const catBtn = document.getElementById('cat-btn');
@@ -514,6 +527,7 @@
 
         function applyFilters() {
             updateFilterTexts();
+            syncDescriptionsVisibility();
             showScreen('main-screen');
         }
 
@@ -805,6 +819,21 @@
             } catch (e) {}
         }
 
+        function toggleDescriptions() {
+            filterState.descriptions = !filterState.descriptions;
+            const el = document.getElementById('desc-toggle');
+            if (el) el.classList.toggle('selected', filterState.descriptions);
+        }
+
+        // описания нужны только для анализа: мониторинг собирает цены
+        function syncDescriptionsVisibility() {
+            const el = document.getElementById('desc-toggle');
+            if (!el) return;
+            const hasCategory = selectedCategory && selectedCategory.id !== 'all';
+            const hasQuery = (document.getElementById('query').value || '').trim() !== '';
+            el.style.display = (hasCategory || hasQuery) ? 'flex' : 'none';
+        }
+
         function sendData(action) {
             action = action || 'monitor';
             if (action === 'scan_query' && !document.getElementById('query').value.trim()) return;
@@ -846,6 +875,7 @@
 
             const data = {
                 action: action,
+                descriptions: (action === 'monitor') ? false : !!filterState.descriptions,
                 edit_id: currentEditId, // <--- ДОБАВЛЕНО ДЛЯ СОХРАНЕНИЯ ИЗМЕНЕНИЙ
                 query: document.getElementById('query').value || "",
                 category_slug: (selectedCategory && selectedCategory.id !== 'all') ? selectedCategory.slug : "",
