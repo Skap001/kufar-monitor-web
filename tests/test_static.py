@@ -66,3 +66,28 @@ def test_payload_is_serialized_once_and_sent_as_is(js):
     assert "JSON.stringify(data)" in js
     assert "sendData(payload)" in js
     assert 'sendData(JSON.stringify' not in js
+
+
+def test_bottom_bar_does_not_cover_content(html):
+    """На ПК три кнопки внизу перекрывали «Выбрать фильтры»."""
+    import re
+    for selector in (".main-content", ".filter-screen-content", ".list-container"):
+        block = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", html)
+        assert block, f"нет правила {selector}"
+        body = block.group(1)
+        pad = re.search(r"padding-bottom:\s*(\d+)px", body)
+        if not pad:
+            # сокращённая запись: padding: top right bottom left
+            pad = re.search(r"padding:\s*\S+\s+\S+\s+(\d+)px", body)
+        assert pad and int(pad.group(1)) >= 200, (
+            f"{selector}: нижняя панель перекрывает контент ({body})"
+        )
+
+
+def test_all_three_actions_have_equal_styling(html):
+    """Синяя только одна кнопка выглядела как «нажми меня» — уравняли."""
+    import re
+    buttons = re.findall(r'<button[^>]*onclick="sendData\(\'(\w+)\'\)"[^>]*>', html)
+    assert set(buttons) == {"monitor", "scan_query", "scan_category"}, buttons
+    assert 'style="background-color:var(--card_bg)' not in html, \
+        "вторичный стиль у кнопок анализа остался"

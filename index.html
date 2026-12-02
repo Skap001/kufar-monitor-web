@@ -21,7 +21,7 @@
         .screen { display: none; flex-direction: column; height: 100vh; height: 100dvh; box-sizing: border-box; }
         .screen.active { display: flex; }
         
-        .main-content { padding: 16px; padding-bottom: 100px; flex: 1; overflow-y: auto; }
+        .main-content { padding: 16px; padding-bottom: 210px; flex: 1; overflow-y: auto; }
         h1 { font-size: 20px; margin: 0 0 16px 0; }
         
         .search-input { width: 100%; background-color: var(--card_bg); border: none; padding: 16px; border-radius: 12px; color: var(--text); font-size: 17px; box-sizing: border-box; margin-bottom: 20px; outline: none; }
@@ -61,7 +61,7 @@
         .list-search-wrapper { padding: 16px; }
         .list-search { width: 100%; background-color: var(--card_bg); border: none; padding: 14px; border-radius: 10px; color: var(--text); font-size: 16px; box-sizing: border-box; outline: none; }
         
-        .list-container { padding: 0 16px; overflow-y: auto; flex: 1; padding-bottom: 100px; }
+        .list-container { padding: 0 16px; overflow-y: auto; flex: 1; padding-bottom: 210px; }
         
         .list-item { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--border); font-size: 17px; cursor: pointer; touch-action: manipulation; outline: none; }
         .list-item:active { background-color: var(--card_bg); }
@@ -77,7 +77,7 @@
         .filter-search-wrapper { padding: 16px; }
         .filter-search { width: 100%; background-color: var(--card_bg); border: none; padding: 16px; border-radius: 12px; color: var(--text); font-size: 17px; box-sizing: border-box; outline: none; }
         
-        .filter-screen-content { padding: 0 16px 100px 16px; flex: 1; overflow-y: auto; }
+        .filter-screen-content { padding: 0 16px 210px 16px; flex: 1; overflow-y: auto; }
         
         .accordion { margin-bottom: 12px; background-color: var(--card_bg); border-radius: 10px; overflow: hidden; }
         .accordion-header { padding: 16px; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
@@ -145,10 +145,10 @@
             </div>
         </div>
         <div class="bottom-btn">
-            <button id="save-btn" class="save-btn" onclick="sendData('monitor')" disabled>🔔 Сохранить и мониторить</button>
+            <button id="save-btn" class="save-btn" onclick="sendData('monitor')" disabled>🔔 Мониторить</button>
             <div style="display:flex; gap:10px; margin-top:10px;">
-                <button id="scan-btn" class="save-btn" style="background-color:var(--card_bg); color:var(--text);" onclick="sendData('scan_query')" disabled>🔍 Анализ по запросу</button>
-                <button id="cat-btn" class="save-btn" style="background-color:var(--card_bg); color:var(--text);" onclick="sendData('scan_category')" disabled>📊 По категории</button>
+                <button id="scan-btn" class="save-btn" onclick="sendData('scan_query')" disabled>🔍 Анализировать запрос</button>
+                <button id="cat-btn" class="save-btn" onclick="sendData('scan_category')" disabled>📊 Анализировать категорию</button>
             </div>
             <div style="font-size:12px; color:var(--hint); margin-top:8px; text-align:center;">
                 Анализ считается по объявлениям на вашем балансе
