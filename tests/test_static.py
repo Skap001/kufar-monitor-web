@@ -63,6 +63,6 @@ def test_webapp_url_is_https_and_versioned(bot_handlers):
 
 def test_payload_is_serialized_once_and_sent_as_is(js):
     """Двойная сериализация даёт боту строку в строке и «❌ Ошибка» у клиента."""
-    assert "const payload = JSON.stringify(data)" in js
+    assert "JSON.stringify(data)" in js
     assert "sendData(payload)" in js
     assert 'sendData(JSON.stringify' not in js

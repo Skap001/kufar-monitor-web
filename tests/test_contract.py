@@ -65,3 +65,15 @@ def test_region_cities_reference_existing_regions(regions):
     for r in regions:
         if r.get("parent_id") not in (None, "", "0"):
             assert r["parent_id"] in ids, r
+
+
+def test_webapp_sends_action(js, sent_payload_keys):
+    """Без action бот не отличит мониторинг от анализа."""
+    assert "action" in sent_payload_keys
+    for call in ("monitor", "scan_query", "scan_category"):
+        assert call in js, f"нет вызова sendData с action={call}"
+
+
+def test_bot_reads_action(bot_handlers):
+    """Бот обязан разбирать action, иначе анализ уйдёт в мониторинг."""
+    assert 'data.get("action"' in bot_handlers

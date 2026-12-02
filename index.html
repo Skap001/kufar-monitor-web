@@ -145,7 +145,14 @@
             </div>
         </div>
         <div class="bottom-btn">
-            <button id="save-btn" class="save-btn" onclick="sendData()" disabled>Сохранить и начать</button>
+            <button id="save-btn" class="save-btn" onclick="sendData('monitor')" disabled>🔔 Сохранить и мониторить</button>
+            <div style="display:flex; gap:10px; margin-top:10px;">
+                <button id="scan-btn" class="save-btn" style="background-color:var(--card_bg); color:var(--text);" onclick="sendData('scan_query')" disabled>🔍 Анализ по запросу</button>
+                <button id="cat-btn" class="save-btn" style="background-color:var(--card_bg); color:var(--text);" onclick="sendData('scan_category')" disabled>📊 По категории</button>
+            </div>
+            <div style="font-size:12px; color:var(--hint); margin-top:8px; text-align:center;">
+                Анализ считается по объявлениям на вашем балансе
+            </div>
         </div>
     </div>
 
@@ -358,13 +365,21 @@
             const saveBtn = document.getElementById('save-btn');
             const queryText = document.getElementById('query').value.trim();
 
+            const scanBtn = document.getElementById('scan-btn');
+            const catBtn = document.getElementById('cat-btn');
+            const hasCategory = selectedCategory && selectedCategory.id !== 'all';
+
             if ((selectedCategory === null || selectedCategory.id === 'all') && !queryText) {
                 displayCat.innerText = "📦 Выбрать категорию";
                 saveBtn.disabled = true;
             } else {
-                displayCat.innerText = (selectedCategory && selectedCategory.id !== 'all') ? `📦 ${selectedCategory.name}` : "📦 Все категории";
+                displayCat.innerText = hasCategory ? `📦 ${selectedCategory.name}` : "📦 Все категории";
                 saveBtn.disabled = false;
             }
+
+            // анализ по запросу требует текста, анализ категории — выбранной категории
+            if (scanBtn) scanBtn.disabled = !queryText;
+            if (catBtn) catBtn.disabled = !hasCategory;
 
             const displayLoc = document.getElementById('display-location');
             if (!isLocSelected) {
@@ -790,7 +805,10 @@
             } catch (e) {}
         }
 
-        function sendData() {
+        function sendData(action) {
+            action = action || 'monitor';
+            if (action === 'scan_query' && !document.getElementById('query').value.trim()) return;
+            if (action === 'scan_category' && (!selectedCategory || selectedCategory.id === 'all')) return;
             if (!selectedCategory && !document.getElementById('query').value.trim()) return;
 
             let locIds = [];
@@ -827,6 +845,7 @@
             }
 
             const data = {
+                action: action,
                 edit_id: currentEditId, // <--- ДОБАВЛЕНО ДЛЯ СОХРАНЕНИЯ ИЗМЕНЕНИЙ
                 query: document.getElementById('query').value || "",
                 category_slug: (selectedCategory && selectedCategory.id !== 'all') ? selectedCategory.slug : "",

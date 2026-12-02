@@ -59,7 +59,7 @@ def test_overhead_leaves_room_for_query(regions):
 
 
 def send_body(js):
-    start = js.index("function sendData()")
+    start = js.index("function sendData(")
     return js[start: js.index("function resetAll()", start)]
 
 
