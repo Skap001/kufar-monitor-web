@@ -21,7 +21,7 @@
         .screen { display: none; flex-direction: column; height: 100vh; height: 100dvh; box-sizing: border-box; }
         .screen.active { display: flex; }
         
-        .main-content { padding: 16px; padding-bottom: 210px; flex: 1; overflow-y: auto; }
+        .main-content { padding: 16px; padding-bottom: 8px; flex: 1; overflow-y: auto; }
         h1 { font-size: 20px; margin: 0 0 16px 0; }
         
         .search-input { width: 100%; background-color: var(--card_bg); border: none; padding: 16px; border-radius: 12px; color: var(--text); font-size: 17px; box-sizing: border-box; margin-bottom: 20px; outline: none; }
@@ -50,7 +50,11 @@
         .btn-reset { width: 56px; display: flex; justify-content: center; align-items: center; background-color: var(--card_bg); color: var(--text); border: none; border-radius: 10px; cursor: pointer; }
         .btn-reset svg { width: 24px; height: 24px; fill: currentColor; }
         
-        .bottom-btn { position: fixed; bottom: 0; left: 0; right: 0; padding: 16px; background-color: var(--bg); border-top: 1px solid var(--border); box-sizing: border-box; }
+        /* sticky, а не fixed: панель остаётся в потоке, место под неё
+           резервируется, и контент над ней доступен на любой высоте окна.
+           С fixed на ПК панель вырастала выше отведённых 210px и
+           перекрывала «Выбрать фильтры». */
+        .bottom-btn { position: sticky; bottom: 0; left: 0; right: 0; padding: 12px 16px; background-color: var(--bg); border-top: 1px solid var(--border); box-sizing: border-box; flex-shrink: 0; }
         .save-btn { width: 100%; padding: 16px; background-color: var(--btn_blue); color: var(--btn_text); border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.3s; }
         .save-btn:disabled { background-color: #2f3b4a; color: #708499; cursor: not-allowed; opacity: 0.7; }
         
@@ -61,7 +65,7 @@
         .list-search-wrapper { padding: 16px; }
         .list-search { width: 100%; background-color: var(--card_bg); border: none; padding: 14px; border-radius: 10px; color: var(--text); font-size: 16px; box-sizing: border-box; outline: none; }
         
-        .list-container { padding: 0 16px; overflow-y: auto; flex: 1; padding-bottom: 210px; }
+        .list-container { padding: 0 16px; overflow-y: auto; flex: 1; padding-bottom: 8px; }
         
         .list-item { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--border); font-size: 17px; cursor: pointer; touch-action: manipulation; outline: none; }
         .list-item:active { background-color: var(--card_bg); }
@@ -77,7 +81,7 @@
         .filter-search-wrapper { padding: 16px; }
         .filter-search { width: 100%; background-color: var(--card_bg); border: none; padding: 16px; border-radius: 12px; color: var(--text); font-size: 17px; box-sizing: border-box; outline: none; }
         
-        .filter-screen-content { padding: 0 16px 210px 16px; flex: 1; overflow-y: auto; }
+        .filter-screen-content { padding: 0 16px 8px 16px; flex: 1; overflow-y: auto; }
         
         .accordion { margin-bottom: 12px; background-color: var(--card_bg); border-radius: 10px; overflow: hidden; }
         .accordion-header { padding: 16px; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }

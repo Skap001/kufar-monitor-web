@@ -68,20 +68,20 @@ def test_payload_is_serialized_once_and_sent_as_is(js):
     assert 'sendData(JSON.stringify' not in js
 
 
-def test_bottom_bar_does_not_cover_content(html):
-    """На ПК три кнопки внизу перекрывали «Выбрать фильтры»."""
+def test_bottom_bar_is_sticky_not_fixed(html):
+    """Панель кнопок не должна перекрывать контент.
+
+    Раньше она была position: fixed, а контент получал padding-bottom: 210px
+    наугад. На ПК панель выше 210px, и «Выбрать фильтры» нельзя было
+    доскроллить. Sticky остаётся в потоке — место резервируется само.
+    """
     import re
-    for selector in (".main-content", ".filter-screen-content", ".list-container"):
-        block = re.search(re.escape(selector) + r"\s*\{([^}]*)\}", html)
-        assert block, f"нет правила {selector}"
-        body = block.group(1)
-        pad = re.search(r"padding-bottom:\s*(\d+)px", body)
-        if not pad:
-            # сокращённая запись: padding: top right bottom left
-            pad = re.search(r"padding:\s*\S+\s+\S+\s+(\d+)px", body)
-        assert pad and int(pad.group(1)) >= 200, (
-            f"{selector}: нижняя панель перекрывает контент ({body})"
-        )
+
+    block = re.search(r"\.bottom-btn\s*\{([^}]*)\}", html)
+    assert block, "нет правила .bottom-btn"
+    body = block.group(1)
+    assert "position: sticky" in body, f"панель снова fixed: {body}"
+    assert "padding-bottom: 210px" not in html, "остался фиксированный отступ"
 
 
 def test_all_three_actions_have_equal_styling(html):
