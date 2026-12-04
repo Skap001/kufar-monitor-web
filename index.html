@@ -103,7 +103,7 @@
     <div id="main-screen" class="screen active">
         <div class="main-content">
             <h1>Новый поиск</h1>
-            <input type="text" id="query" class="search-input" placeholder="🔍 Поиск по названию" maxlength="120" oninput="updateMainDisplay()">
+            <input type="text" id="query" class="search-input" placeholder="🔍 Поиск по названию" maxlength="120" oninput="updateMainDisplay(); saveDraft()">
             
             <div class="menu-item" onclick="openList('category')">
                 <div class="main-text" id="display-category">📦 Выбрать категорию</div>
@@ -149,6 +149,12 @@
             <div style="display:flex; gap:10px; margin-top:10px;">
                 <button id="scan-btn" class="save-btn" onclick="sendData('scan_query')" disabled>🔍 Анализировать запрос</button>
                 <button id="cat-btn" class="save-btn" onclick="sendData('scan_category')" disabled>📊 Анализировать категорию</button>
+            </div>
+            <!-- Ветка scan_query/scan_category в handlers.py читает только query,
+                 category_* и descriptions: город, цена и флаги в анализ не попадают.
+                 Без оговорки пользователь думает, что платит за свой срез. -->
+            <div id="analysis-note" style="font-size:12px; color:var(--hint); margin-top:8px; text-align:center;">
+                ⚠️ Анализ идёт по всей Беларуси и без фильтров — город и фильтры к анализу не применяются
             </div>
             <div id="desc-toggle" class="filter-toggle" onclick="toggleDescriptions()"
                  style="margin-top:10px; display:none;">
@@ -249,8 +255,12 @@
     </div>
 
     <script>
-        let tg = window.Telegram.WebApp;
-        tg.ready(); tg.expand(); tg.setHeaderColor('secondary_bg_color');
+        // Telegram мог не загрузиться (CDN недоступен, открыли в обычном браузере).
+        // Без страховки весь инлайн-скрипт падал на первой строке: справочники
+        // не грузились, кнопки мертвы, и даже проверка «открыто не через Telegram»
+        // в sendData не успевала сработать.
+        let tg = (window.Telegram && window.Telegram.WebApp) || null;
+        if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor('secondary_bg_color'); }
 
         let selectedCategory = null; 
         let selectedLocations = []; 
@@ -284,6 +294,39 @@
             { id: 'kufar_payment', name: 'Куфар Оплата', type: 'toggle' },
             { id: 'kufar_installment', name: 'Куфар Рассрочка', type: 'toggle' }
         ];
+
+        // Слаги в regions.json не уникальны: 'drugie-goroda' есть в каждой
+        // области (и 'oktjabr-skij' в двух). find() по слагу брал первый узел,
+        // и поиск «Минская область, Другие города» при правке молча уезжал
+        // в Брестскую. Уточняем область по location_name.
+        function findRegionBySlug(slug, locationName) {
+            const matches = regionsData.filter(r => r.slug === slug);
+            if (matches.length <= 1) return matches[0] || null;
+            const regionName = String(locationName || '').split(',')[0].trim();
+            const parent = regionsData.find(r => r.name === regionName && (r.parent_id === '0' || !r.parent_id));
+            return (parent && matches.find(r => r.parent_id === parent.id)) || matches[0];
+        }
+
+        // Один фильтр живёт в двух местах: главный экран и поиск по фильтрам.
+        // Раньше каждый экземпляр красил только себя — фильтр уходил в payload,
+        // а галочка рядом с «Мониторить» оставалась снятой.
+        function syncFilterToggles() {
+            [['isFree', 'chk-free'], ['exchange', 'chk-exchange'], ['only_photo', 'tg-photo'],
+             ['only_video', 'tg-video'], ['kufar_delivery', 'tg-dle'], ['kufar_payment', 'tg-sde'],
+             ['kufar_installment', 'tg-inst'], ['descriptions', 'desc-toggle']
+            ].forEach(([key, elemId]) => {
+                const el = document.getElementById(elemId);
+                if (el) el.classList.toggle('selected', !!filterState[key]);
+            });
+        }
+
+        // Сервер делает int(data.get("price_min")): Number('1e999') = Infinity,
+        // JSON.stringify(Infinity) = null, int(None) — TypeError, и теряется
+        // весь поиск, а не только цена.
+        function intPrice(id) {
+            const n = Number(document.getElementById(id).value);
+            return Number.isFinite(n) && n > 0 ? Math.trunc(n) : 0;
+        }
 
         fetch('categories.json').then(r => r.json()).then(data => {
             categoriesData = data;
@@ -324,7 +367,7 @@
                     if (data.isLocSelected || data.location_slug) {
                         isLocSelected = true; 
                         if (data.location_slug) {
-                            const rNode = regionsData.find(r => r.slug === data.location_slug);
+                            const rNode = findRegionBySlug(data.location_slug, data.location_name);
                             if (rNode) {
                                 selectedLocations = [{ 
                                     id: rNode.id, name: rNode.name, slug: rNode.slug, 
@@ -349,14 +392,8 @@
                         kufar_installment: data.kufar_installment || false
                     };
                     
-                    if (filterState.isFree) document.getElementById('chk-free').classList.add('selected');
-                    if (filterState.exchange) document.getElementById('chk-exchange').classList.add('selected');
-                    if (filterState.only_photo) document.getElementById('tg-photo').classList.add('selected');
-                    if (filterState.only_video) document.getElementById('tg-video').classList.add('selected');
-                    if (filterState.kufar_delivery) document.getElementById('tg-dle').classList.add('selected');
-                    if (filterState.kufar_payment) document.getElementById('tg-sde').classList.add('selected');
-                    if (filterState.kufar_installment) document.getElementById('tg-inst').classList.add('selected');
-
+                    // отметки ставит один синхронизатор: вручную забывали описания
+                    syncFilterToggles();
                     updateFilterBadge();
                     updateFilterTexts();
                 } catch (e) {
@@ -564,7 +601,11 @@
                     div.onclick = () => {
                         filterState[f.id] = !filterState[f.id];
                         div.classList.toggle('selected', filterState[f.id]);
+                        // второй экземпляр того же фильтра красим тоже, иначе
+                        // главный экран показывает снятую галочку при активном фильтре
+                        syncFilterToggles();
                         updateFilterBadge();
+                        saveDraft();
                     };
                 } else {
                     let valText = "Не важно";
@@ -765,17 +806,20 @@
         function saveDraft() {
             const state = {
                 query: document.getElementById('query').value,
-                price_min: Number(document.getElementById('price_min').value) || 0,
-                price_max: Number(document.getElementById('price_max').value) || 0,
+                price_min: Number(intPrice('price_min')),
+                price_max: Number(intPrice('price_max')),
                 category_slug: selectedCategory ? selectedCategory.slug : "",
                 category_name: selectedCategory ? selectedCategory.name : "",
                 location_slug: selectedLocations.length > 0 ? selectedLocations[0].slug : "",
+                // название нужно, чтобы отличить шесть «Других городов» друг от друга
+                location_name: selectedLocations.length > 0 ? selectedLocations[0].name : "",
                 is_region: selectedLocations.length > 0 ? !!selectedLocations[0].isRegion : false,
                 is_free: filterState.isFree,
                 condition: filterState.condition,
                 seller: filterState.seller,
                 sort: filterState.sort,
                 search_desc: filterState.search_desc,
+                descriptions: filterState.descriptions,
                 only_photo: filterState.only_photo,
                 only_video: filterState.only_video,
                 exchange: filterState.exchange,
@@ -796,7 +840,7 @@
                 if (data.price_max) document.getElementById('price_max').value = data.price_max;
                 if (data.category_slug) selectedCategory = { slug: data.category_slug, name: data.category_name || "" };
                 if (data.location_slug) {
-                    const rNode = regionsData.find(r => r.slug === data.location_slug);
+                    const rNode = findRegionBySlug(data.location_slug, data.location_name);
                     if (rNode) selectedLocations = [{ id: rNode.id, name: rNode.name, slug: rNode.slug, isRegion: data.is_region, parentId: rNode.parent_id }];
                 }
                 Object.assign(filterState, {
@@ -805,6 +849,7 @@
                     seller: data.seller || "",
                     sort: data.sort || "lst.d",
                     search_desc: data.search_desc || false,
+                    descriptions: !!data.descriptions,
                     only_photo: data.only_photo || false,
                     only_video: data.only_video || false,
                     exchange: data.exchange || false,
@@ -812,8 +857,9 @@
                     kufar_payment: data.kufar_payment || false,
                     kufar_installment: data.kufar_installment || false
                 });
-                if (filterState.isFree) document.getElementById('chk-free').classList.add('selected');
-                if (filterState.exchange) document.getElementById('chk-exchange').classList.add('selected');
+                // те же отметки, что и при входе по edit-ссылке: иначе фильтры
+                // «только с фото»/«куфар доставка» активны, а в разметке выключены
+                syncFilterToggles();
                 updateFilterBadge();
                 updateFilterTexts();
             } catch (e) {}
@@ -823,6 +869,8 @@
             filterState.descriptions = !filterState.descriptions;
             const el = document.getElementById('desc-toggle');
             if (el) el.classList.toggle('selected', filterState.descriptions);
+            // без этого выбор терялся при перезагрузке, хотя анализ стоит вдвое дороже
+            saveDraft();
         }
 
         // описания нужны только для анализа: мониторинг собирает цены
@@ -886,8 +934,8 @@
                 is_region: isRegion,
                 isLocSelected: isLocSelected,
                 location_display: isLocSelected ? document.getElementById('display-location').innerText.replace('📍 ', '') : "Вся Беларусь",
-                price_min: Number(document.getElementById('price_min').value) || 0,
-                price_max: Number(document.getElementById('price_max').value) || 0,
+                price_min: Number(intPrice('price_min')),
+                price_max: Number(intPrice('price_max')),
                 is_free: filterState.isFree,
                 condition: filterState.condition,
                 seller: filterState.seller,

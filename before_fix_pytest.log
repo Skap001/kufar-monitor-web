@@ -1,0 +1,47 @@
+C:\Users\Zexecs\AppData\Local\Programs\Python\Python311\Lib\site-packages\pytest_asyncio\plugin.py:300: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the "fixture" caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+FFFFFFFF..........F..............                                        [100%]
+================================== FAILURES ===================================
+E   AssertionError: инлайн-скрипт не дожил до конца без Telegram API: TypeError: Cannot read properties of undefined (reading 'WebApp')
+    assert False
+C:\Users\Zexecs\kufar_monitor_web_dev\tests\test_behavior.py:57: AssertionError: инлайн-скрипт не дожил до конца без Telegram API: TypeError: Cannot read properties of undefined (reading 'WebApp')
+E   AssertionError: восстановлена чужая область: {'id': '31', 'name': 'Другие города', 'slug': 'drugie-goroda', 'isRegion': False, 'parentId': '1'}
+    assert '1' == '5'
+      
+      - 5
+      + 1
+C:\Users\Zexecs\kufar_monitor_web_dev\tests\test_behavior.py:78: AssertionError: восстановлена чужая область: {'id': '31', 'name': 'Другие города', 'slug': 'drugie-goroda', 'isRegion': False, 'parentId': '1'}
+E   AssertionError: переключатель «Собирать описания» выглядит выключенным, хотя описания будут собираться (двойное списание)
+    assert False is True
+C:\Users\Zexecs\kufar_monitor_web_dev\tests\test_behavior.py:96: AssertionError: переключатель «Собирать описания» выглядит выключенным, хотя описания будут собираться (двойное списание)
+E   AssertionError: в payload ушёл null (сервер: int(None) -> TypeError): {"action":"monitor","descriptions":false,"edit_id":null,"query":"кот","category_slug":"","category_name":"Все категории","location_ids":[],"location_slug":"","location_name":"","is_region":false,"isLocSelected":true,"location_display":"Выбрать локацию","price_min":null,"price_max":0,"is_free":false,"condition":"","seller":"","sort":"lst.d","search_desc":false,"only_photo":false,"only_video":false,"exchange":false,"kufar_delivery":false,"kufar_payment":false,"kufar_installment":false}
+    assert None is not None
+C:\Users\Zexecs\kufar_monitor_web_dev\tests\test_behavior.py:112: AssertionError: в payload ушёл null (сервер: int(None) -> TypeError): {"action":"monitor","descriptions":false,"edit_id":null,"query":"кот","category_slug":"","category_name":"Все категории","location_ids":[],"location_slug":"","location_name":"","is_region":false,"isLocSelected":true,"location_display":"Выбрать локацию","price_min":null,"price_max":0,"is_free":false,"condition":"","seller":"","sort":"lst.d","search_desc":false,"only_photo":false,"only_video":false,"exchange":false,"kufar_delivery":false,"kufar_payment":false,"kufar_installment":false}
+E   AssertionError: набор текста вообще не создал черновик
+    assert None
+C:\Users\Zexecs\kufar_monitor_web_dev\tests\test_behavior.py:129: AssertionError: набор текста вообще не создал черновик
+E   AssertionError: нажатие на переключатель не создало черновик
+    assert None
+C:\Users\Zexecs\kufar_monitor_web_dev\tests\test_behavior.py:144: AssertionError: нажатие на переключатель не создало черновик
+E   AssertionError: галочка «Возможен обмен» на главном экране осталась снятой
+    assert False is True
+C:\Users\Zexecs\kufar_monitor_web_dev\tests\test_behavior.py:164: AssertionError: галочка «Возможен обмен» на главном экране осталась снятой
+E   AssertionError: «Только с фото» не отмечен после перезагрузки
+    assert False is True
+C:\Users\Zexecs\kufar_monitor_web_dev\tests\test_behavior.py:181: AssertionError: «Только с фото» не отмечен после перезагрузки
+E   AssertionError: рядом с кнопками анализа нет оговорки, что локация и фильтры не учитываются
+    assert 'id="analysis-note"' in 'id="scan-btn" class="save-btn" onclick="sendData(\'scan_query\')" disabled>🔍 Анализировать запрос</button>\n         ...              Анализ считается по объявлениям на вашем балансе\n            </div>\n        </div>\n    </div>\n\n    '
+C:\Users\Zexecs\kufar_monitor_web_dev\tests\test_contract.py:113: AssertionError: рядом с кнопками анализа нет оговорки, что локация и фильтры не учитываются
+=========================== short test summary info ===========================
+FAILED tests/test_behavior.py::test_page_survives_missing_telegram_api - Asse...
+FAILED tests/test_behavior.py::test_edit_restore_keeps_the_same_region - Asse...
+FAILED tests/test_behavior.py::test_edit_restore_shows_descriptions_toggle - ...
+FAILED tests/test_behavior.py::test_price_input_never_sends_null - AssertionE...
+FAILED tests/test_behavior.py::test_typing_query_is_saved_to_draft - Assertio...
+FAILED tests/test_behavior.py::test_descriptions_toggle_survives_reload - Ass...
+FAILED tests/test_behavior.py::test_filter_toggle_in_search_syncs_main_screen
+FAILED tests/test_behavior.py::test_saved_filters_come_back_checked - Asserti...
+FAILED tests/test_contract.py::test_analysis_note_states_location_and_filters_are_ignored
+9 failed, 24 passed in 2.83s

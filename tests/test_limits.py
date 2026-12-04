@@ -80,3 +80,37 @@ def test_send_failure_is_reported_to_user(js):
     body = send_body(js)
     assert "try" in body and "catch" in body, "нет обработки ошибки отправки"
     assert re.search(r"showAlert|alert\(", body), "нет сообщения пользователю"
+
+
+def test_over_limit_payload_is_refused_with_reason(run_scenario):
+    """Переполнение 4096 байт не должно уходить молча и не должно обрезаться.
+
+    Проверяется поведением, а не текстом: харнесс подсовывает 2000 кириллических
+    символов (maxlength=120 обходится вставкой/DevTools) и смотрит, что sendData
+    не вызвался, окно не закрылось и пользователь увидел причину.
+    """
+    out = run_scenario("over-limit")
+
+    assert out["sent"] == 0, "payload больше лимита всё-таки ушёл в Telegram"
+    assert out["closed"] is False, "окно закрылось, хотя данные не отправлены"
+    assert out["alerts"], "пользователю не объяснили, почему не отправилось"
+    assert "длинн" in out["alerts"][0].lower(), out["alerts"][0]
+
+
+def test_worst_case_payload_in_bytes_stays_under_limit(run_scenario):
+    """Кириллица в UTF-8 — 2 байта на символ; лимит считается байтами.
+
+    Максимум, который можно собрать формой: 120 кириллических символов запроса,
+    категория и все 37 городов Минской области (location_ids).
+    """
+    out = run_scenario("behaviors")
+    worst = out["worstCase"]
+
+    assert worst["sent"] == 1, worst["alerts"]
+    assert worst["cities"] >= 30
+    assert worst["bytes"] < TELEGRAM_LIMIT, (
+        f"максимальный payload {worst['bytes']} байт — не влезает в {TELEGRAM_LIMIT}"
+    )
+    assert out["cyrillic"]["bytes"] >= 2 * out["cyrillic"]["chars"], (
+        "размер считается символами, а не байтами UTF-8"
+    )
