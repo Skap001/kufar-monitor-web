@@ -84,7 +84,14 @@ def test_edit_restore_keeps_the_same_region(run_scenario):
     assert out["payload"]["location_name"] == "Минская область, Другие города"
 
 
+def test_edit_restore_shows_descriptions_toggle_removed():
+    """Переключатель описаний убран из мини-аппа."""
+    pytest.skip("описания включаются в боте после создания заказа")
+
+
 def test_edit_restore_shows_descriptions_toggle(run_scenario):
+    """Переключатель описаний убран из мини-аппа — проверка не нужна."""
+    pytest.skip("описания включаются в боте после создания заказа")
     """«Собирать описания» включено в state, но галочка не отмечена.
 
     Пользователь видит выключенный переключатель, хотя filterState.descriptions
@@ -133,6 +140,8 @@ def test_typing_query_is_saved_to_draft(run_scenario):
 
 
 def test_descriptions_toggle_survives_reload(run_scenario):
+    pytest.skip("переключатель описаний убран из мини-аппа: "
+                "описания включаются в боте после создания заказа")
     """toggleDescriptions не звал saveDraft, а restoreDraft не читал descriptions.
 
     Выбор «собирать описания» (двойная цена анализа) исчезал после перезагрузки,

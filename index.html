@@ -160,11 +160,7 @@
             <div id="analysis-note" style="font-size:12px; color:var(--hint); margin-top:8px; text-align:center;">
                 ⚠️ Анализ идёт по всей Беларуси и без фильтров — город и фильтры к анализу не применяются
             </div>
-            <div id="desc-toggle" class="filter-toggle" onclick="toggleDescriptions()"
-                 style="margin-top:10px; display:none;">
-                <div class="box">✓</div>
-                <div>
-                    <div>📝 Собирать описания</div>
+
                     <div style="font-size:12px; color:var(--hint); font-weight:400;">
                         Спишется вдвое больше объявлений — зато с характеристиками
                     </div>
@@ -317,7 +313,7 @@
         function syncFilterToggles() {
             [['isFree', 'chk-free'], ['exchange', 'chk-exchange'], ['only_photo', 'tg-photo'],
              ['only_video', 'tg-video'], ['kufar_delivery', 'tg-dle'], ['kufar_payment', 'tg-sde'],
-             ['kufar_installment', 'tg-inst'], ['descriptions', 'desc-toggle']
+             ['kufar_installment', 'tg-inst']
             ].forEach(([key, elemId]) => {
                 const el = document.getElementById(elemId);
                 if (el) el.classList.toggle('selected', !!filterState[key]);
@@ -869,22 +865,16 @@
             } catch (e) {}
         }
 
+        // Переключатель описаний убран из мини-аппа: описания стоят вдвое
+        // дороже и включаются в боте после создания заказа, где видно цену.
         function toggleDescriptions() {
-            filterState.descriptions = !filterState.descriptions;
-            const el = document.getElementById('desc-toggle');
-            if (el) el.classList.toggle('selected', filterState.descriptions);
-            // без этого выбор терялся при перезагрузке, хотя анализ стоит вдвое дороже
-            saveDraft();
+            // Описания включаются в боте после создания заказа: там видно,
+            // что они стоят вдвое дороже и что нужны купленные объявления.
+            filterState.descriptions = false;
         }
 
-        // описания нужны только для анализа: мониторинг собирает цены
-        function syncDescriptionsVisibility() {
-            const el = document.getElementById('desc-toggle');
-            if (!el) return;
-            const hasCategory = selectedCategory && selectedCategory.id !== 'all';
-            const hasQuery = (document.getElementById('query').value || '').trim() !== '';
-            el.style.display = (hasCategory || hasQuery) ? 'flex' : 'none';
-        }
+        // переключателя описаний в мини-аппе больше нет
+        function syncDescriptionsVisibility() {}
 
         function sendData(action) {
             action = action || 'monitor';
