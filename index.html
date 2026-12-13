@@ -100,6 +100,10 @@
         .filter-toggle.selected .box { background-color: var(--btn_blue); border-color: var(--btn_blue); }
         .filter-toggle .box::after { content: ''; display: none; width: 6px; height: 11px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); margin-bottom: 2px; }
         .filter-toggle.selected .box::after { display: block; }
+        .help-block { margin-bottom: 20px; }
+        .help-block h3 { font-size: 16px; margin: 0 0 6px; color: var(--text); }
+        .help-block p { font-size: 14px; line-height: 1.5; margin: 0; color: var(--hint); }
+        .help-lead { font-size: 15px; line-height: 1.5; margin: 0 0 20px; color: var(--text); }
     </style>
 </head>
 <body>
@@ -139,6 +143,11 @@
                 </div>
             </div>
 
+            <div class="menu-item" onclick="showScreen('help-screen')">
+                <div class="main-text">❓ Как пользоваться</div>
+                <div class="arrow-right">›</div>
+            </div>
+
             <div class="filter-actions">
                 <button class="btn-filters" onclick="showScreen('filters-screen')">
                     <span>⚙️ Выбрать фильтры</span>
@@ -171,6 +180,56 @@
     </div>
 
     <!-- ЭКРАН СПИСКОВ -->
+    <div id="help-screen" class="screen">
+        <div class="header">
+            <div class="back-btn" onclick="showScreen('main-screen')">←</div>
+            <h2 class="list-title">Как пользоваться</h2>
+        </div>
+        <div class="main-content">
+            <p class="help-lead">Ничего выбирать не обязательно. Напиши в «Поиск по названию», что ищешь, — этого хватает и для мониторинга, и для анализа по запросу.</p>
+
+            <div class="help-block">
+                <h3>📦 Категория</h3>
+                <p>Выбирать необязательно: без неё поиск идёт по всем категориям. Категория нужна только для кнопки «📊 Анализировать категорию» — без выбранной категории она неактивна.</p>
+            </div>
+
+            <div class="help-block">
+                <h3>📍 Локация</h3>
+                <p>Выбирать необязательно: по умолчанию — вся Беларусь. Локация, цена и фильтры работают только для мониторинга. Анализ всегда считается по всей Беларуси и без фильтров.</p>
+            </div>
+
+            <div class="help-block">
+                <h3>🔍 Анализировать запрос</h3>
+                <p>Введи в «Поиск по названию» то, что хочешь проанализировать, и нажми эту кнопку. Без текста кнопка неактивна. Это узкий срез: только объявления, подходящие под запрос.</p>
+            </div>
+
+            <div class="help-block">
+                <h3>📊 Анализировать категорию</h3>
+                <p>Выбери конкретную категорию и нажми эту кнопку. Это широкий срез: вся категория целиком.</p>
+            </div>
+
+            <div class="help-block">
+                <h3>🔔 Мониторить</h3>
+                <p>Создаёт поиск, за которым бот следит сам: присылает новые объявления и изменения цены. Для мониторинга нужна категория или запрос — что-то одно.</p>
+            </div>
+
+            <div class="help-block">
+                <h3>⚙️ Фильтры и цена</h3>
+                <p>Цена от и до, «Бесплатно», «Возможен обмен» и остальные фильтры применяются к мониторингу. На анализ они не влияют.</p>
+            </div>
+
+            <div class="help-block">
+                <h3>↩️ Сбросить всё</h3>
+                <p>Кнопка с круговой стрелкой рядом с «Выбрать фильтры» очищает запрос, цену, категорию, локацию и все фильтры.</p>
+            </div>
+
+            <div class="help-block">
+                <h3>💳 Оплата</h3>
+                <p>Анализ считается по объявлениям на твоём балансе. Мониторинг входит в пакет и отдельно не оплачивается.</p>
+            </div>
+        </div>
+    </div>
+
     <div id="list-screen" class="screen">
         <div class="header">
             <div class="back-btn" onclick="goBack()">←</div>
